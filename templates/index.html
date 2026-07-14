@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pre-Market Screener — At Yesterday's Low</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f6f7f9; --card: #ffffff; --text: #1a1f27; --muted: #667085;
+    --border: #e4e7ec; --accent: #2454ff; --good: #0a7d33; --bad: #b42318;
+    --match-bg: #ecfdf3;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #101319; --card: #181d26; --text: #e7ebf0; --muted: #98a2b3;
+            --border: #2a3242; --accent: #7ba3ff; --good: #4ade80; --bad: #f87171;
+            --match-bg: #12271a; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+         background: var(--bg); color: var(--text); }
+  .wrap { max-width: 1000px; margin: 0 auto; padding: 2rem 1rem; }
+  h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+  p.sub { color: var(--muted); margin: 0 0 1.5rem; }
+  form { background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+         padding: 1rem; display: grid; gap: .75rem; margin-bottom: 1.5rem; }
+  label { font-size: .85rem; color: var(--muted); display: block; margin-bottom: .25rem; }
+  textarea, input[type=number] { width: 100%; padding: .5rem .65rem; border: 1px solid var(--border);
+         border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; }
+  textarea { min-height: 70px; resize: vertical; }
+  .row { display: flex; gap: 1rem; align-items: end; flex-wrap: wrap; }
+  .row > div:first-child { width: 160px; }
+  button { padding: .55rem 1.2rem; border: 0; border-radius: 8px; background: var(--accent);
+           color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+  button:disabled { opacity: .6; cursor: wait; }
+  .banner { padding: .5rem .75rem; border-radius: 8px; background: var(--match-bg);
+            border: 1px solid var(--border); font-size: .85rem; margin-bottom: 1rem; }
+  .tablebox { overflow-x: auto; background: var(--card); border: 1px solid var(--border);
+              border-radius: 12px; }
+  table { border-collapse: collapse; width: 100%; min-width: 720px; }
+  th, td { padding: .55rem .75rem; text-align: right; border-bottom: 1px solid var(--border);
+           white-space: nowrap; }
+  th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: left; }
+  th { font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  tr.match { background: var(--match-bg); }
+  tr.match td:first-child::after { content: " ✓"; color: var(--good); font-weight: 700; }
+  .pos { color: var(--good); } .neg { color: var(--bad); }
+  .err { color: var(--bad); font-size: .85rem; }
+  #status { color: var(--muted); margin: .75rem 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Pre-Market Screener</h1>
+  <p class="sub">Finds stocks whose <strong>pre-market price</strong> is at (or within a tolerance of) <strong>yesterday's low</strong>. Matches are highlighted and sorted closest-first.</p>
+
+  {% if demo_mode %}<div class="banner">⚠️ Running in <strong>DEMO_MODE</strong> — data shown is simulated, not live.</div>{% endif %}
+
+  <form id="form">
+    <div>
+      <label for="tickers">Tickers (comma or newline separated)</label>
+      <textarea id="tickers">{{ default_tickers }}</textarea>
+    </div>
+    <div class="row">
+      <div>
+        <label for="tolerance">Tolerance (% from yesterday's low)</label>
+        <input type="number" id="tolerance" value="1.0" min="0" max="25" step="0.1">
+      </div>
+      <button type="submit" id="go">Run screen</button>
+    </div>
+  </form>
+
+  <div id="status"></div>
+  <div class="tablebox" id="box" hidden>
+    <table>
+      <thead><tr>
+        <th>Ticker</th><th>Name</th><th>Yest. Low</th><th>Yest. Close</th>
+        <th>Pre-Market</th><th>vs Low</th><th>vs Close</th>
+      </tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+const form = document.getElementById('form');
+const rows = document.getElementById('rows');
+const box = document.getElementById('box');
+const statusEl = document.getElementById('status');
+const btn = document.getElementById('go');
+
+function pct(v) {
+  const cls = v > 0 ? 'pos' : v < 0 ? 'neg' : '';
+  return `<span class="${cls}">${v > 0 ? '+' : ''}${v.toFixed(2)}%</span>`;
+}
+function money(v) { return '$' + v.toFixed(2); }
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  btn.disabled = true;
+  statusEl.textContent = 'Screening…';
+  try {
+    const params = new URLSearchParams({
+      tickers: document.getElementById('tickers').value,
+      tolerance: document.getElementById('tolerance').value,
+    });
+    const res = await fetch('/api/screen?' + params);
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || res.statusText);
+
+    rows.innerHTML = '';
+    for (const r of data.results) {
+      const tr = document.createElement('tr');
+      if (r.error) {
+        tr.innerHTML = `<td>${r.ticker}</td><td colspan="6" class="err">Error: ${r.error}</td>`;
+      } else {
+        tr.className = r.match ? 'match' : '';
+        tr.innerHTML = `<td><strong>${r.ticker}</strong></td><td>${r.name}</td>` +
+          `<td>${money(r.prev_low)}</td><td>${money(r.prev_close)}</td>` +
+          `<td><strong>${money(r.premarket_price)}</strong></td>` +
+          `<td>${pct(r.distance_pct)}</td><td>${pct(r.change_from_close_pct)}</td>`;
+      }
+      rows.appendChild(tr);
+    }
+    box.hidden = false;
+    statusEl.textContent = `${data.matches.length} match(es) within ±${data.tolerance_pct}% of yesterday's low, out of ${data.results.length} tickers.`;
+  } catch (err) {
+    statusEl.textContent = 'Failed: ' + err.message;
+  } finally {
+    btn.disabled = false;
+  }
+});
+</script>
+</body>
+</html>
