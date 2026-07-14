@@ -6,6 +6,17 @@ A small Flask web app that screens a list of stocks and highlights the ones whos
 
 ## Run
 
+Works on macOS, Windows, and Linux — the only requirement is
+[Python 3](https://www.python.org/downloads/).
+
+**macOS**: double-click `run.command` in Finder (the first time, right-click it
+and choose *Open* to get past Gatekeeper). It sets everything up, starts the
+app, and opens your browser automatically.
+
+**Windows**: double-click `run.bat`.
+
+**Linux / terminal users**: `./run.sh`, or manually:
+
 ```bash
 pip install -r requirements.txt
 python app.py
@@ -13,6 +24,20 @@ python app.py
 
 Then open http://127.0.0.1:5000, pick a universe and settings, and hit
 **Run screen**.
+
+### Sharing it with others
+
+The launchers run the app on each person's own computer. To give people access
+with **just a link** — nothing to install — deploy the included `Dockerfile` to
+any container host (Render, Railway, Fly.io, a VPS):
+
+```bash
+docker build -t stockscreener .
+docker run -p 5000:5000 stockscreener
+```
+
+Note: Yahoo's free data feed is rate-limited per IP, so a single shared server
+suits a handful of users; heavy public traffic would need a paid data API.
 
 ## Features
 
