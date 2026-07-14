@@ -1,5 +1,12 @@
 # Pre-Market Stock Screener — "At Yesterday's Low"
 
+> **Disclaimer:** This project is for **educational and informational purposes
+> only** and is **not financial advice**. Nothing it displays is a
+> recommendation to buy or sell any security. Market data comes from a free
+> feed and may be delayed or inaccurate. Do your own research and consult a
+> licensed financial advisor before making investment decisions. Trading
+> involves risk, including the possible loss of principal.
+
 A small Flask web app that screens a list of stocks and highlights the ones whose
 **current pre-market price** is at (or within a configurable tolerance of)
 **yesterday's low**. Data comes from Yahoo Finance via [yfinance](https://github.com/ranaroussi/yfinance).
