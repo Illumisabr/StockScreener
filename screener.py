@@ -28,6 +28,7 @@ class ScreenResult:
     distance_pct: float  # % of premarket price above (+) / below (-) yesterday's low
     change_from_close_pct: float
     match: bool
+    history: list | None = None  # last ~7 trading days of closes: [{date, close}]
     error: str | None = None
 
     def to_dict(self):
@@ -49,7 +50,7 @@ def _fetch_one(ticker: str, tolerance_pct: float) -> ScreenResult:
     # Last two completed daily bars: [-1] may be today (partial) once the
     # session opens; before the open it is yesterday. Use the most recent
     # fully completed session as "yesterday".
-    hist = t.history(period="5d", interval="1d")
+    hist = t.history(period="10d", interval="1d")
     if hist.empty:
         raise ValueError("no daily history returned")
 
@@ -80,6 +81,12 @@ def _fetch_one(ticker: str, tolerance_pct: float) -> ScreenResult:
     distance_pct = (premarket - prev_low) / prev_low * 100.0
     change_pct = (premarket - prev_close) / prev_close * 100.0
 
+    week = hist.tail(7)
+    history = [
+        {"date": idx.strftime("%Y-%m-%d"), "close": round(float(row["Close"]), 4)}
+        for idx, row in week.iterrows()
+    ]
+
     return ScreenResult(
         ticker=ticker,
         name=info.get("shortName") or ticker,
@@ -89,6 +96,7 @@ def _fetch_one(ticker: str, tolerance_pct: float) -> ScreenResult:
         distance_pct=round(distance_pct, 2),
         change_from_close_pct=round(change_pct, 2),
         match=abs(distance_pct) <= tolerance_pct,
+        history=history,
     )
 
 
@@ -122,6 +130,26 @@ def screen_demo(tickers: list[str], tolerance_pct: float = 1.0) -> list[dict]:
         prev_low = round(prev_close * rng.uniform(0.95, 0.995), 2)
         premarket = round(prev_low * rng.uniform(0.985, 1.04), 2)
         distance_pct = round((premarket - prev_low) / prev_low * 100.0, 2)
+
+        today = datetime.date.today()
+        days = []
+        d = today - datetime.timedelta(days=1)
+        while len(days) < 7:
+            if d.weekday() < 5:
+                days.append(d)
+            d -= datetime.timedelta(days=1)
+        days.reverse()
+        price = prev_close
+        closes = [price]
+        for _ in range(6):
+            price = price / rng.uniform(0.97, 1.03)
+            closes.append(price)
+        closes.reverse()
+        closes[-1] = prev_close
+        history = [
+            {"date": day.isoformat(), "close": round(c, 2)}
+            for day, c in zip(days, closes)
+        ]
         results.append(ScreenResult(
             ticker=tk, name=f"{tk} Inc. (demo)",
             prev_low=prev_low, prev_close=prev_close,
@@ -129,6 +157,7 @@ def screen_demo(tickers: list[str], tolerance_pct: float = 1.0) -> list[dict]:
             distance_pct=distance_pct,
             change_from_close_pct=round((premarket - prev_close) / prev_close * 100.0, 2),
             match=abs(distance_pct) <= tolerance_pct,
+            history=history,
         ))
     results.sort(key=lambda r: abs(r.distance_pct))
     return [r.to_dict() for r in results]

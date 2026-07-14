@@ -6,59 +6,132 @@
 <title>Pre-Market Screener — At Yesterday's Low</title>
 <style>
   :root {
-    color-scheme: light dark;
-    --bg: #f6f7f9; --card: #ffffff; --text: #1a1f27; --muted: #667085;
-    --border: #e4e7ec; --accent: #2454ff; --good: #0a7d33; --bad: #b42318;
-    --match-bg: #ecfdf3;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg: #101319; --card: #181d26; --text: #e7ebf0; --muted: #98a2b3;
-            --border: #2a3242; --accent: #7ba3ff; --good: #4ade80; --bad: #f87171;
-            --match-bg: #12271a; }
+    color-scheme: dark;
+    --bg: #0d0f13;
+    --card: #161a21;
+    --card-hover: #1a1f28;
+    --border: #262c38;
+    --text: #e9edf3;
+    --muted: #8b94a6;
+    --accent: #3987e5;
+    --up: #199e70;
+    --down: #e66767;
+    --match-ring: #199e70;
+    --match-glow: rgba(25, 158, 112, 0.12);
   }
   * { box-sizing: border-box; }
-  body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
-         background: var(--bg); color: var(--text); }
-  .wrap { max-width: 1000px; margin: 0 auto; padding: 2rem 1rem; }
-  h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
-  p.sub { color: var(--muted); margin: 0 0 1.5rem; }
-  form { background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-         padding: 1rem; display: grid; gap: .75rem; margin-bottom: 1.5rem; }
-  label { font-size: .85rem; color: var(--muted); display: block; margin-bottom: .25rem; }
-  textarea, input[type=number] { width: 100%; padding: .5rem .65rem; border: 1px solid var(--border);
-         border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; }
-  textarea { min-height: 70px; resize: vertical; }
+  body {
+    margin: 0;
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+    background:
+      radial-gradient(1200px 500px at 50% -200px, #141926 0%, transparent 70%),
+      var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
+
+  header { margin-bottom: 1.75rem; }
+  h1 { font-size: 1.55rem; margin: 0 0 .3rem; letter-spacing: -.01em; }
+  h1 .dot { color: var(--accent); }
+  p.sub { color: var(--muted); margin: 0; max-width: 60ch; }
+
+  .banner {
+    padding: .55rem .85rem; border-radius: 10px;
+    background: rgba(237, 161, 0, .1); border: 1px solid rgba(237, 161, 0, .35);
+    color: #edb95e; font-size: .85rem; margin: 1rem 0 0;
+  }
+
+  form {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 1.1rem 1.25rem; display: grid; gap: .85rem; margin: 1.5rem 0 2rem;
+  }
+  label { font-size: .78rem; text-transform: uppercase; letter-spacing: .06em;
+          color: var(--muted); display: block; margin-bottom: .3rem; }
+  textarea, input[type=number] {
+    width: 100%; padding: .55rem .7rem; border: 1px solid var(--border);
+    border-radius: 9px; background: var(--bg); color: var(--text); font: inherit;
+  }
+  textarea { min-height: 64px; resize: vertical; }
+  textarea:focus, input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
   .row { display: flex; gap: 1rem; align-items: end; flex-wrap: wrap; }
-  .row > div:first-child { width: 160px; }
-  button { padding: .55rem 1.2rem; border: 0; border-radius: 8px; background: var(--accent);
-           color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
-  button:disabled { opacity: .6; cursor: wait; }
-  .banner { padding: .5rem .75rem; border-radius: 8px; background: var(--match-bg);
-            border: 1px solid var(--border); font-size: .85rem; margin-bottom: 1rem; }
-  .tablebox { overflow-x: auto; background: var(--card); border: 1px solid var(--border);
-              border-radius: 12px; }
-  table { border-collapse: collapse; width: 100%; min-width: 720px; }
-  th, td { padding: .55rem .75rem; text-align: right; border-bottom: 1px solid var(--border);
-           white-space: nowrap; }
-  th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: left; }
-  th { font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
-  tr.match { background: var(--match-bg); }
-  tr.match td:first-child::after { content: " ✓"; color: var(--good); font-weight: 700; }
-  .pos { color: var(--good); } .neg { color: var(--bad); }
-  .err { color: var(--bad); font-size: .85rem; }
-  #status { color: var(--muted); margin: .75rem 0; }
+  .row > div:first-child { width: 190px; }
+  button[type=submit] {
+    padding: .6rem 1.4rem; border: 0; border-radius: 9px;
+    background: var(--accent); color: #fff; font: inherit; font-weight: 600;
+    cursor: pointer; transition: filter .15s;
+  }
+  button[type=submit]:hover { filter: brightness(1.12); }
+  button[type=submit]:disabled { opacity: .55; cursor: wait; }
+
+  #status { color: var(--muted); margin: 0 0 1.1rem; font-size: .9rem; }
+  #status strong { color: var(--text); }
+
+  .grid {
+    display: grid; gap: 1rem;
+    grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+  }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 1rem 1.05rem .85rem; position: relative;
+    transition: background .15s, transform .15s;
+  }
+  .card:hover { background: var(--card-hover); transform: translateY(-2px); }
+  .card.match {
+    border-color: var(--match-ring);
+    box-shadow: 0 0 0 1px var(--match-ring), 0 0 24px var(--match-glow);
+  }
+  .card.match::after {
+    content: "AT YESTERDAY'S LOW";
+    position: absolute; top: -9px; right: 12px;
+    font-size: .62rem; font-weight: 700; letter-spacing: .08em;
+    background: var(--match-ring); color: #06110c;
+    padding: .15rem .5rem; border-radius: 99px;
+  }
+  .card-head { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; }
+  .tk { font-size: 1.1rem; font-weight: 700; letter-spacing: .01em; }
+  .nm { color: var(--muted); font-size: .78rem; white-space: nowrap; overflow: hidden;
+        text-overflow: ellipsis; max-width: 100%; margin-top: .05rem; }
+  .px { font-size: 1.15rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+  .spark { margin: .65rem 0 .5rem; position: relative; }
+  .spark svg { display: block; width: 100%; height: 64px; overflow: visible; }
+  .tip {
+    position: absolute; pointer-events: none; display: none;
+    background: #0a0c10; border: 1px solid var(--border); border-radius: 7px;
+    padding: .25rem .5rem; font-size: .72rem; white-space: nowrap;
+    transform: translate(-50%, -130%); z-index: 5;
+    font-variant-numeric: tabular-nums;
+  }
+  .tip .d { color: var(--muted); }
+
+  .stats { display: flex; gap: .4rem; flex-wrap: wrap; margin-top: .35rem; }
+  .chip {
+    font-size: .72rem; padding: .18rem .5rem; border-radius: 99px;
+    border: 1px solid var(--border); color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .chip b { color: var(--text); font-weight: 600; }
+  .chip.pos b { color: var(--up); }
+  .chip.neg b { color: var(--down); }
+
+  .card.err-card { border-color: rgba(230, 103, 103, .4); }
+  .err { color: var(--down); font-size: .8rem; margin-top: .5rem; word-break: break-word; }
+
+  footer { margin-top: 2.5rem; color: var(--muted); font-size: .78rem; }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>Pre-Market Screener</h1>
-  <p class="sub">Finds stocks whose <strong>pre-market price</strong> is at (or within a tolerance of) <strong>yesterday's low</strong>. Matches are highlighted and sorted closest-first.</p>
-
-  {% if demo_mode %}<div class="banner">⚠️ Running in <strong>DEMO_MODE</strong> — data shown is simulated, not live.</div>{% endif %}
+  <header>
+    <h1>Pre-Market Screener<span class="dot">.</span></h1>
+    <p class="sub">Stocks whose <strong>pre-market price</strong> sits at (or within your tolerance of) <strong>yesterday's low</strong> — with the past 7 trading days charted per ticker. Matches glow green, sorted closest-first.</p>
+    {% if demo_mode %}<div class="banner">⚠ DEMO_MODE — simulated data, not live quotes.</div>{% endif %}
+  </header>
 
   <form id="form">
     <div>
-      <label for="tickers">Tickers (comma or newline separated)</label>
+      <label for="tickers">Tickers — comma or newline separated</label>
       <textarea id="tickers">{{ default_tickers }}</textarea>
     </div>
     <div class="row">
@@ -71,29 +144,111 @@
   </form>
 
   <div id="status"></div>
-  <div class="tablebox" id="box" hidden>
-    <table>
-      <thead><tr>
-        <th>Ticker</th><th>Name</th><th>Yest. Low</th><th>Yest. Close</th>
-        <th>Pre-Market</th><th>vs Low</th><th>vs Close</th>
-      </tr></thead>
-      <tbody id="rows"></tbody>
-    </table>
-  </div>
+  <div class="grid" id="grid"></div>
+
+  <footer>Data: Yahoo Finance via yfinance. Pre-market quotes are live roughly 4:00–9:30 AM ET on trading days.</footer>
 </div>
 
 <script>
 const form = document.getElementById('form');
-const rows = document.getElementById('rows');
-const box = document.getElementById('box');
+const grid = document.getElementById('grid');
 const statusEl = document.getElementById('status');
 const btn = document.getElementById('go');
 
-function pct(v) {
-  const cls = v > 0 ? 'pos' : v < 0 ? 'neg' : '';
-  return `<span class="${cls}">${v > 0 ? '+' : ''}${v.toFixed(2)}%</span>`;
+const fmt$ = v => '$' + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmtPct = v => (v > 0 ? '+' : '') + v.toFixed(2) + '%';
+
+function sparkline(history, matchLow) {
+  const W = 260, H = 64, PAD = 4;
+  const closes = history.map(p => p.close);
+  const min = Math.min(...closes), max = Math.max(...closes);
+  const span = (max - min) || 1;
+  const x = i => PAD + i * (W - 2 * PAD) / (closes.length - 1 || 1);
+  const y = v => H - PAD - (v - min) / span * (H - 2 * PAD);
+  const up = closes[closes.length - 1] >= closes[0];
+  const color = up ? 'var(--up)' : 'var(--down)';
+  const pts = closes.map((v, i) => [x(i), y(v)]);
+  const path = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+  const area = path + ` L ${pts[pts.length-1][0].toFixed(1)} ${H} L ${pts[0][0].toFixed(1)} ${H} Z`;
+  const gid = 'g' + Math.random().toString(36).slice(2, 8);
+
+  let lowLine = '';
+  if (matchLow != null && matchLow >= min && matchLow <= max) {
+    const ly = y(matchLow).toFixed(1);
+    lowLine = `<line x1="${PAD}" y1="${ly}" x2="${W-PAD}" y2="${ly}" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 4" opacity=".6"/>`;
+  }
+
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="7-day price history">
+    <defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="${up ? '#199e70' : '#e66767'}" stop-opacity=".25"/>
+      <stop offset="1" stop-color="${up ? '#199e70' : '#e66767'}" stop-opacity="0"/>
+    </linearGradient></defs>
+    <path d="${area}" fill="url(#${gid})"/>
+    ${lowLine}
+    <path d="${path}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="${pts[pts.length-1][0].toFixed(1)}" cy="${pts[pts.length-1][1].toFixed(1)}" r="3" fill="${color}" stroke="var(--card)" stroke-width="2"/>
+    <circle class="hoverdot" r="3.5" fill="${color}" stroke="var(--card)" stroke-width="2" style="display:none"/>
+  </svg>`;
 }
-function money(v) { return '$' + v.toFixed(2); }
+
+function attachHover(sparkEl, history) {
+  const svg = sparkEl.querySelector('svg');
+  const dot = svg.querySelector('.hoverdot');
+  const tip = sparkEl.querySelector('.tip');
+  const W = 260, H = 64, PAD = 4;
+  const closes = history.map(p => p.close);
+  const min = Math.min(...closes), max = Math.max(...closes);
+  const span = (max - min) || 1;
+  const n = closes.length;
+
+  svg.addEventListener('pointermove', e => {
+    const r = svg.getBoundingClientRect();
+    const fx = (e.clientX - r.left) / r.width;
+    const i = Math.max(0, Math.min(n - 1, Math.round(fx * (n - 1))));
+    const cx = PAD + i * (W - 2 * PAD) / (n - 1 || 1);
+    const cy = H - PAD - (closes[i] - min) / span * (H - 2 * PAD);
+    dot.style.display = '';
+    dot.setAttribute('cx', cx); dot.setAttribute('cy', cy);
+    tip.style.display = 'block';
+    tip.style.left = (cx / W * r.width) + 'px';
+    tip.style.top = (cy / H * r.height) + 'px';
+    const d = new Date(history[i].date + 'T00:00:00');
+    tip.innerHTML = `<span class="d">${d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span> ${fmt$(closes[i])}`;
+  });
+  svg.addEventListener('pointerleave', () => {
+    dot.style.display = 'none';
+    tip.style.display = 'none';
+  });
+}
+
+function card(r) {
+  const el = document.createElement('div');
+  if (r.error) {
+    el.className = 'card err-card';
+    el.innerHTML = `<div class="card-head"><span class="tk">${r.ticker}</span></div>
+      <div class="err">${r.error}</div>`;
+    return el;
+  }
+  el.className = 'card' + (r.match ? ' match' : '');
+  const vsLowCls = r.distance_pct > 0 ? 'pos' : r.distance_pct < 0 ? 'neg' : '';
+  const vsCloseCls = r.change_from_close_pct > 0 ? 'pos' : r.change_from_close_pct < 0 ? 'neg' : '';
+  el.innerHTML = `
+    <div class="card-head">
+      <div style="min-width:0">
+        <div class="tk">${r.ticker}</div>
+        <div class="nm">${r.name}</div>
+      </div>
+      <div class="px">${fmt$(r.premarket_price)}</div>
+    </div>
+    <div class="spark">${r.history && r.history.length > 1 ? sparkline(r.history, r.prev_low) : ''}<div class="tip"></div></div>
+    <div class="stats">
+      <span class="chip ${vsLowCls}">vs low <b>${fmtPct(r.distance_pct)}</b></span>
+      <span class="chip ${vsCloseCls}">vs close <b>${fmtPct(r.change_from_close_pct)}</b></span>
+      <span class="chip">low <b>${fmt$(r.prev_low)}</b></span>
+    </div>`;
+  if (r.history && r.history.length > 1) attachHover(el.querySelector('.spark'), r.history);
+  return el;
+}
 
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -107,23 +262,9 @@ form.addEventListener('submit', async (e) => {
     const res = await fetch('/api/screen?' + params);
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || res.statusText);
-
-    rows.innerHTML = '';
-    for (const r of data.results) {
-      const tr = document.createElement('tr');
-      if (r.error) {
-        tr.innerHTML = `<td>${r.ticker}</td><td colspan="6" class="err">Error: ${r.error}</td>`;
-      } else {
-        tr.className = r.match ? 'match' : '';
-        tr.innerHTML = `<td><strong>${r.ticker}</strong></td><td>${r.name}</td>` +
-          `<td>${money(r.prev_low)}</td><td>${money(r.prev_close)}</td>` +
-          `<td><strong>${money(r.premarket_price)}</strong></td>` +
-          `<td>${pct(r.distance_pct)}</td><td>${pct(r.change_from_close_pct)}</td>`;
-      }
-      rows.appendChild(tr);
-    }
-    box.hidden = false;
-    statusEl.textContent = `${data.matches.length} match(es) within ±${data.tolerance_pct}% of yesterday's low, out of ${data.results.length} tickers.`;
+    grid.innerHTML = '';
+    for (const r of data.results) grid.appendChild(card(r));
+    statusEl.innerHTML = `<strong>${data.matches.length}</strong> match(es) within ±${data.tolerance_pct}% of yesterday's low, out of ${data.results.length} tickers. Dashed line on charts marks yesterday's low.`;
   } catch (err) {
     statusEl.textContent = 'Failed: ' + err.message;
   } finally {
