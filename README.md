@@ -67,6 +67,24 @@ suits a handful of users; heavy public traffic would need a paid data API.
 - **Server-side caching** — daily OHLC bars are cached for 10 minutes, so
   auto-refreshes only re-fetch live quote data.
 
+## Authorship & attribution
+
+This application was created collaboratively by a human and an AI:
+
+- **[@Illumisabr](https://github.com/Illumisabr) (project owner & director)** —
+  conceived the product idea (screening stocks whose pre-market price sits at
+  yesterday's low), directed every stage of development, chose which features
+  to build, reviewed the results, and made all product decisions. Owns and is
+  responsible for the project.
+- **Claude (AI assistant, via [Claude Code](https://claude.com/claude-code))** —
+  wrote all of the code (backend, frontend, launcher scripts, Dockerfile, and
+  documentation), designed the technical architecture, and tested the app
+  end-to-end, working under the owner's direction.
+
+In short: the human provided the vision, direction, and judgment; the AI
+provided the implementation. Every commit carries a `Co-Authored-By: Claude`
+trailer reflecting this.
+
 ## Notes
 
 - Pre-market prices are meaningful roughly 4:00–9:30 AM ET on trading days.
