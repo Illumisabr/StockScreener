@@ -67,6 +67,30 @@ suits a handful of users; heavy public traffic would need a paid data API.
 - **Server-side caching** — daily OHLC bars are cached for 10 minutes, so
   auto-refreshes only re-fetch live quote data.
 
+## The method this screener supports
+
+This tool is built around a classic **support-retest setup**: yesterday's low
+often acts as a support level, and how a stock behaves when it returns to that
+level in pre-market can frame the day's trade. A typical workflow (educational
+outline, not advice — see the disclaimer above):
+
+1. **Run the screen 7:00–9:15 AM ET** with a tight tolerance (±0.5–1%) and a
+   volume floor (e.g. ≥ 1M avg) so matches are liquid names sitting right at
+   yesterday's low. Turn on auto-refresh and alerts and let it watch for you.
+2. **Sort the matches into two groups** using the 7-day chart and the "vs close"
+   chip: stocks *drifting down into* the low (potential support test) vs stocks
+   that *gapped down through* it (the level may now act as resistance).
+3. **Wait for the open to confirm.** The screen finds the level; the 9:30 AM
+   reaction decides the idea. Holding the low on shrinking volume suggests
+   support is being defended; a clean break below it invalidates the setup.
+4. **Plan risk off the level itself** — the reference price is the line in the
+   sand, which is what makes this setup definable: it's clear where the idea
+   is wrong.
+
+The other modes fit the same pattern at different levels: *yesterday's high*
+for breakout watches, *yesterday's close* for gap screening, and the *52-week
+low* for longer-term capitulation/support levels.
+
 ## Authorship & attribution
 
 This application was created collaboratively by a human and an AI:
